@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clinic-booking-assistant"
+version = "0.1.0"
+description = "AI booking assistant for clinics: a tool-calling agent on a local LLM (Ollama) with FastAPI and a web chat"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "httpx>=0.27", "pydantic>=2.6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "black>=24"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+clinic_assistant = ["web/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]

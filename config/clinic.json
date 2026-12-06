@@ -1,0 +1,55 @@
+{
+  "name": "Clínica Dental Demo",
+  "slot_step_minutes": 15,
+  "opening_hours": {
+    "monday": [["09:00", "14:00"], ["16:00", "20:00"]],
+    "tuesday": [["09:00", "14:00"], ["16:00", "20:00"]],
+    "wednesday": [["09:00", "14:00"], ["16:00", "20:00"]],
+    "thursday": [["09:00", "14:00"], ["16:00", "20:00"]],
+    "friday": [["09:00", "15:00"]],
+    "saturday": [["10:00", "14:00"]],
+    "sunday": []
+  },
+  "doctors": [
+    {"id": "garcia", "name": "Dra. Laura García"},
+    {"id": "martin", "name": "Dr. Pablo Martín"},
+    {"id": "lopez", "name": "Dra. Sara López"}
+  ],
+  "services": [
+    {
+      "id": "checkup",
+      "name_es": "Revisión general",
+      "name_en": "General check-up",
+      "duration_minutes": 30,
+      "doctor_ids": ["garcia", "martin"]
+    },
+    {
+      "id": "cleaning",
+      "name_es": "Limpieza dental",
+      "name_en": "Teeth cleaning",
+      "duration_minutes": 45,
+      "doctor_ids": ["garcia", "martin"]
+    },
+    {
+      "id": "filling",
+      "name_es": "Empaste",
+      "name_en": "Filling",
+      "duration_minutes": 60,
+      "doctor_ids": ["martin"]
+    },
+    {
+      "id": "whitening",
+      "name_es": "Blanqueamiento",
+      "name_en": "Teeth whitening",
+      "duration_minutes": 90,
+      "doctor_ids": ["garcia"]
+    },
+    {
+      "id": "orthodontics_consultation",
+      "name_es": "Consulta de ortodoncia",
+      "name_en": "Orthodontics consultation",
+      "duration_minutes": 30,
+      "doctor_ids": ["lopez"]
+    }
+  ]
+}

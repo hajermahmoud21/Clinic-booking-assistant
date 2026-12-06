@@ -1,0 +1,24 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - "11434:11434"
+
+  assistant:
+    build: .
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+      CLINIC_STAFF_API_KEY: ${CLINIC_STAFF_API_KEY:-}
+    volumes:
+      - clinic-data:/app/data
+    ports:
+      - "8000:8000"
+
+volumes:
+  ollama-models:
+  clinic-data:

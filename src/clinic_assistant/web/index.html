@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clínica Dental Demo · Citas</title>
+<style>
+  :root {
+    --bg: #f4f7f6; --panel: #ffffff; --ink: #1f2a2e; --muted: #6b7a80;
+    --brand: #0f766e; --brand-soft: #e6f4f2; --line: #e2e8ea; --patient: #0f766e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--ink); min-height: 100vh;
+         display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .chat { width: 100%; max-width: 460px; height: min(720px, calc(100vh - 48px));
+          background: var(--panel); border-radius: 20px; display: flex; flex-direction: column;
+          box-shadow: 0 20px 50px rgba(15, 50, 45, .12); overflow: hidden; }
+  header { background: var(--brand); color: #fff; padding: 18px 20px; display: flex; gap: 12px;
+           align-items: center; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.18);
+            display: grid; place-items: center; font-weight: 700; }
+  header h1 { margin: 0; font-size: 16px; }
+  header p { margin: 2px 0 0; font-size: 12.5px; opacity: .85; }
+  .messages { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .bubble { max-width: 82%; padding: 10px 14px; border-radius: 16px; line-height: 1.45;
+            font-size: 14.5px; white-space: pre-wrap; word-wrap: break-word; }
+  .assistant { background: var(--brand-soft); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .patient { background: var(--patient); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .typing { color: var(--muted); font-size: 13px; align-self: flex-start; padding: 4px 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 10px; }
+  .chip { border: 1px solid var(--brand); color: var(--brand); background: #fff; border-radius: 999px;
+          padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .chip:hover { background: var(--brand-soft); }
+  form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 11px 16px;
+          font-size: 14.5px; outline: none; }
+  input:focus { border-color: var(--brand); }
+  button[type=submit] { background: var(--brand); color: #fff; border: 0; border-radius: 999px;
+                        padding: 0 18px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .note { text-align: center; font-size: 11.5px; color: var(--muted); padding: 0 12px 10px; }
+</style>
+</head>
+<body>
+<main class="chat">
+  <header>
+    <div class="avatar">CD</div>
+    <div>
+      <h1>Clínica Dental Demo</h1>
+      <p>Asistente de citas · Booking assistant</p>
+    </div>
+  </header>
+  <section class="messages" id="messages" aria-live="polite"></section>
+  <div class="chips" id="chips">
+    <button class="chip" type="button">Quiero pedir cita</button>
+    <button class="chip" type="button">Ver mis citas</button>
+    <button class="chip" type="button">Cancelar una cita</button>
+    <button class="chip" type="button">I'd like to book an appointment</button>
+  </div>
+  <form id="form">
+    <input id="input" autocomplete="off" maxlength="1000"
+           placeholder="Escribe tu mensaje · Type your message" aria-label="Message">
+    <button type="submit" id="send">Enviar</button>
+  </form>
+  <div class="note">En caso de urgencia llama al 112 · In an emergency call 112</div>
+</main>
+<script>
+  const messages = document.getElementById("messages");
+  const form = document.getElementById("form");
+  const input = document.getElementById("input");
+  const send = document.getElementById("send");
+  let conversationId = readStoredId();
+
+  function readStoredId() {
+    try { return sessionStorage.getItem("conversationId"); } catch { return null; }
+  }
+  function storeId(id) {
+    try { sessionStorage.setItem("conversationId", id); } catch { /* storage unavailable */ }
+  }
+
+  function addBubble(text, role) {
+    const bubble = document.createElement("div");
+    bubble.className = `bubble ${role}`;
+    bubble.textContent = text;
+    messages.appendChild(bubble);
+    messages.scrollTop = messages.scrollHeight;
+    return bubble;
+  }
+
+  async function sendMessage(text) {
+    addBubble(text, "patient");
+    document.getElementById("chips").style.display = "none";
+    const typing = addBubble("Escribiendo… · Typing…", "typing");
+    send.disabled = true;
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, conversation_id: conversationId }),
+      });
+      if (!response.ok) throw new Error(response.statusText);
+      const data = await response.json();
+      conversationId = data.conversation_id;
+      storeId(conversationId);
+      typing.remove();
+      addBubble(data.reply, "assistant");
+    } catch (error) {
+      typing.remove();
+      addBubble("No he podido conectar. Inténtalo de nuevo. · Could not connect, please try again.", "assistant");
+    } finally {
+      send.disabled = false;
+      input.focus();
+    }
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    sendMessage(text);
+  });
+  document.querySelectorAll(".chip").forEach((chip) =>
+    chip.addEventListener("click", () => sendMessage(chip.textContent)));
+
+  addBubble("¡Hola! Soy el asistente de la Clínica Dental Demo. Puedo ayudarte a pedir, consultar o cancelar una cita.\n\nHi! I can help you book, check or cancel an appointment.", "assistant");
+</script>
+</body>
+</html>
